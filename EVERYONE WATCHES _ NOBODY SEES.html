@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVERYONE WATCHES / NOBODY SEES</title>
+<meta name="claude:search" content="A short interactive web artwork styled as a fictional surveillance interface. Visitors scan an anonymous silhouette, request more evidence, and finally refuse consent. It is dark, with red warning marks and scan lines, and responds to Sydette Harry's 2014 essay on surveillance. Also known as an interactive essay or net art piece.">
+
+<style>
+:root{--bg:#030303;--fg:#b4b4b4;--dim:#5a5a5a;--line:#1d1d1d;--red:#d4161c;--mono:"Courier New",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:12px/1.45 var(--mono);letter-spacing:.07em;display:flex;flex-direction:column;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);transition:opacity 1.5s}
+button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;background:none;border:1px solid var(--dim);padding:.8em 1.3em;text-transform:uppercase}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{margin:0;font-size:13px;font-weight:700;color:#e6e6e6;position:relative;letter-spacing:.2em}
+h1 i{display:block;color:var(--dim);font-style:normal;font-weight:400;letter-spacing:.1em;font-size:10px}
+h1 b{position:absolute;left:0;top:0;font-weight:700;opacity:0;color:var(--red);clip-path:inset(0 0 55% 0);animation:gl 5s steps(1) infinite}
+@keyframes gl{0%,92%,100%{opacity:0;transform:none}93%{opacity:.9;transform:translate(3px,0)}95%{opacity:.8;transform:translate(-4px,1px);clip-path:inset(50% 0 0 0)}97%{opacity:0}}
+.ctr{display:flex;gap:18px;flex-wrap:wrap}
+.ctr div{min-width:84px}
+.ctr small{display:block;color:var(--dim);font-size:9px}
+.ctr output{font-size:18px;color:#ddd;font-variant-numeric:tabular-nums}
+.ctr .r output{color:var(--red)}
+.ctr .u output{color:#fff}
+.tools{display:flex;gap:8px}
+.tools button{padding:.45em .8em;font-size:10px;color:var(--dim);border-color:var(--line)}
+.tools button:hover{color:#fff;border-color:var(--dim)}
+.steps{display:flex;gap:0;border-bottom:1px solid var(--line);font-size:10px;color:var(--dim)}
+.steps span{flex:1;padding:6px 16px;border-right:1px solid var(--line)}
+.steps span.on{color:#fff;box-shadow:inset 0 -2px var(--red)}
+body.refused .steps span.on{box-shadow:inset 0 -2px #fff}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/44px 44px;transition:background-color 2s}
+#stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,#030303 100%);pointer-events:none}
+#scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:0 0 14px var(--red);animation:sc 3.2s linear infinite;opacity:.7;transition:opacity 1s}
+@keyframes sc{from{top:-2%}to{top:102%}}
+#cam{position:absolute;left:14px;top:12px;color:var(--red);font-size:10px;display:flex;gap:8px;align-items:center}
+#cam::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);animation:bl 1.2s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#tag{position:absolute;right:14px;top:12px;font-size:10px;color:var(--dim);text-align:right}
+#warn{position:absolute;left:14px;bottom:10px;font-size:10px;color:var(--dim);max-width:46ch}
+#subj{position:relative;width:min(40vh,66vw);aspect-ratio:200/260;z-index:2}
+#subj svg{width:100%;height:100%;display:block;transition:opacity .8s,filter .8s;opacity:var(--so,1);filter:blur(var(--sb,0px))}
+#subj .br{position:absolute;width:18px;height:18px;border:solid var(--red);transition:border-color 1.5s}
+.br.a{left:-12px;top:-12px;border-width:1px 0 0 1px}.br.b{right:-12px;top:-12px;border-width:1px 1px 0 0}
+.br.c{left:-12px;bottom:-12px;border-width:0 0 1px 1px}.br.d{right:-12px;bottom:-12px;border-width:0 1px 1px 0}
+.lab{position:absolute;z-index:3;color:#ff3a40;background:rgba(0,0,0,.82);border:1px solid var(--red);padding:2px 6px;font-weight:700;white-space:nowrap;animation:pop .35s both,jit 3s steps(1) infinite;text-shadow:2px 0 rgba(255,255,255,.25),-2px 0 rgba(255,0,0,.5);transition:opacity 1s}
+.lab small{display:block;font-size:8px;font-weight:400;color:#a55;letter-spacing:.1em}
+@keyframes pop{from{opacity:0;transform:scale(1.6) rotate(var(--r))}to{opacity:1;transform:scale(1) rotate(var(--r))}}
+@keyframes jit{0%,90%{margin-left:0}93%{margin-left:4px}96%{margin-left:-3px}}
+.fr{position:absolute;z-index:4;font-size:10px;color:#9a9a9a;background:rgba(0,0,0,.7);padding:1px 4px;border-left:2px solid var(--red);animation:fl .5s both;transition:opacity 1s;pointer-events:none}
+.fr.g{border-left-color:#555;color:#777}
+@keyframes fl{0%{opacity:0}30%{opacity:1}45%{opacity:.2}60%,100%{opacity:1}}
+#bar{border-top:1px solid var(--line);padding:14px 16px 16px;min-height:150px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;position:relative;z-index:5;background:#030303}
+#msg{font-size:clamp(14px,2.6vw,20px);color:#eee;min-height:1.5em;text-shadow:2px 0 rgba(212,22,28,.5);font-weight:700}
+#msg.big{color:var(--red);animation:gl2 2.5s steps(1) infinite}
+@keyframes gl2{0%,90%,100%{transform:none}92%{transform:translate(4px,0) skewX(-8deg)}95%{transform:translate(-3px,0)}}
+#sub{color:var(--dim);font-size:11px;min-height:1.4em}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#act{border-color:#e6e6e6;color:#fff;font-weight:700;padding:.95em 1.7em}
+#act:hover{background:#fff;color:#000}
+#refuse{display:none;border-color:#3a3a3a;color:#8a8a8a;font-size:11px}
+#refuse.show{display:inline-block;animation:fi 2s both}
+#refuse:hover{color:#fff;border-color:#fff}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+#final{display:none;max-width:62ch}
+#final h2{margin:0 0 10px;font-size:clamp(15px,3vw,22px);color:#fff;letter-spacing:.12em;line-height:1.35}
+#final p{margin:0 0 14px;color:#9c9c9c;font-size:12px;line-height:1.7;letter-spacing:.03em}
+/* refused state */
+body.refused #scan,body.refused #cam,body.refused #warn,body.refused .lab,body.refused .fr{opacity:0}
+body.refused #cam::before,body.refused #scan{animation:none}
+body.refused #stage{background-color:#070707;background-image:none}
+body.refused #stage::before{background:radial-gradient(ellipse at center,rgba(255,255,255,.06),transparent 60%)}
+body.refused #subj .br{border-color:transparent}
+body.refused .ctr .r output,body.refused .ctr output{color:#555}
+body.refused #tag{opacity:.4}
+body.refused::after{opacity:0}
+body.refused #act,body.refused #refuse,body.refused #msg,body.refused #sub{display:none}
+body.refused #final{display:block;animation:fi 2.5s both}
+body.refused h1 b{display:none}
+#about{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:20px}
+#about.show{display:flex}
+#about div{max-width:58ch;border:1px solid var(--dim);padding:22px;background:#050505;max-height:90vh;overflow:auto}
+#about p{margin:0 0 12px;line-height:1.7;letter-spacing:.03em}
+#about a{color:#fff}
+@media (max-width:640px){header{padding:10px}.ctr{gap:10px 14px}.ctr output{font-size:15px}.ctr div{min-width:70px}.steps span{padding:6px 8px}#warn{display:none}#bar{min-height:170px}}
+@media (max-height:620px){#subj{width:min(34vh,60vw)}#bar{min-height:120px;padding:8px 16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#scan{top:50%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>EVERYONE WATCHES / NOBODY SEES<b aria-hidden="true">EVERYONE WATCHES / NOBODY SEES</b><i>FICTIONAL SURVEILLANCE SYSTEM. THE SYSTEM IS WHAT IS BEING EXAMINED.</i></h1>
+  <div class="ctr" aria-live="off">
+    <div><small>VIEW COUNT</small><output id="cv">000000</output></div>
+    <div class="u"><small>UNDERSTANDING</small><output id="cu">0</output></div>
+    <div class="r"><small>EXPOSURE</small><output id="ce">0000</output></div>
+  </div>
+  <div class="tools"><button id="about-btn">About / source</button><button id="restart">Restart</button></div>
+</header>
+<nav class="steps" aria-label="Stages"><span id="s1" class="on">1 OBSERVE</span><span id="s2">2 EXPOSE</span><span id="s3">3 REFUSE</span></nav>
+
+<main id="stage">
+  <div id="scan"></div>
+  <div id="cam">REC / CAM 04</div>
+  <div id="tag">SUBJECT 0417<br>FICTIONAL. NOT A REAL PERSON.</div>
+  <div id="subj">
+    <i class="br a"></i><i class="br b"></i><i class="br c"></i><i class="br d"></i>
+    <svg viewBox="0 0 200 260" role="img" aria-label="Abstract anonymous silhouette of a person, with no features">
+      <circle cx="100" cy="82" r="42" fill="#0e0e0e" stroke="#777" stroke-width="1"/>
+      <path d="M18 260C18 180 58 148 100 148s82 32 82 112Z" fill="#0e0e0e" stroke="#777" stroke-width="1"/>
+    </svg>
+  </div>
+  <div id="warn">LABELS ARE ASSUMPTIONS MADE BY THE SYSTEM. THEY ARE NOT FACTS ABOUT THE SUBJECT.</div>
+</main>
+
+<section id="bar">
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="sub"></div>
+  <div class="row">
+    <button id="act"></button>
+    <button id="refuse">I do not consent.</button>
+  </div>
+  <div id="final">
+    <h2>BEING VISIBLE SHOULD NOT BE THE PRICE OF BEING HEARD.</h2>
+    <p>Refusing surveillance does not undo structural inequality. The cameras, the categories and the habits behind them are still there, and the people who are watched most are often the ones least able to say no. But refusal changes the question. It stops asking what more can be seen, and asks who gets to set the boundary.</p>
+    <div class="row"><button id="restart2">Restart</button></div>
+  </div>
+</section>
+
+<div id="about" role="dialog" aria-modal="true" aria-label="About and source">
+  <div>
+    <p>EVERYONE WATCHES / NOBODY SEES is a fictional interface. No camera is used, no data is collected, and the silhouette is an anonymous shape. Nothing here shows what a person is like.</p>
+    <p>It responds to Sydette Harry's 2014 essay, "Everyone Watches, Nobody Sees: How Black Women Disrupt Surveillance Theory," published in Model View Culture. The essay shows how surveillance is shaped by racism, sexism and entitlement to access, and how privacy and consent have been denied to Black women. This piece does not speak for anyone's experience and does not replace the essay. Please read it.</p>
+    <p><a href="https://modelviewculture.com/pieces/everyone-watches-nobody-sees-how-black-women-disrupt-surveillance-theory" target="_blank" rel="noopener noreferrer">Read the essay by Sydette Harry</a></p>
+    <button id="close">Close</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var LABELS=["ANGRY","DIFFICULT","UNCOOPERATIVE","LOUD","SUSPICIOUS","HOSTILE","DEFENSIVE","UNRELIABLE"];
+var FRAGS=["DOOR OPENED 07:58","STEPS TODAY: 4,212","ORDERED: OATMEAL","ARRIVED 2 MIN LATE","SONG PLAYED 3 TIMES","BUS ROUTE 22","SCREEN ON 41 MIN","UMBRELLA: YES","LIBRARY CARD SCANNED","WALKED PAST CAM 02","PHONE AT 14%","WAITED 6 MIN","LEFT WINDOW OPEN","TYPED, THEN DELETED","BOUGHT: TEA","CROSSED AT RED LIGHT?","MESSAGE READ 21:07","FAVORITE COLOR: UNKNOWN"];
+var VERDICTS=["EVIDENCE ADDED. VERDICT: UNCHANGED.","BELIEF: PENDING.","CREDIBILITY: NOT ASSIGNED.","EVIDENCE ADDED. STILL NOT BELIEVED.","REQUEST DENIED. SUBMIT MORE.","RECORD GROWING. SUBJECT UNCHANGED.","PROOF REQUIRED. DEFINITION OF PROOF: UNAVAILABLE.","FILE COMPLETE? NO."];
+var N1=7,N2=8;
+var st,scans,ev,view,expo,done,timer,labs,frs;
+function pad(n,l){n=String(n);while(n.length<l)n="0"+n;return n}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function paint(){$("cv").textContent=pad(view,6);$("cu").textContent="0";$("ce").textContent=pad(expo,4)}
+function stage(n){st=n;["s1","s2","s3"].forEach(function(id,i){$(id).className=(i+1===n)?"on":""})}
+function say(m,big,sub){var e=$("msg");e.textContent=m;e.className=big?"big":"";if(sub!==undefined)$("sub").textContent=sub}
+function sub(s){$("sub").textContent=s}
+function silh(){var k=Math.min(1,(scans/N1)*.55+(ev/N2)*.45);var o=Math.max(.1,1-k*.9);var s=document.documentElement.style;$("subj").style.setProperty("--so",o);$("subj").style.setProperty("--sb",(k*(RM?0:2.5))+"px")}
+function tick(){if(done)return;view+=Math.floor(rnd(1,st===2?9:5));if(st===2&&Math.random()<.4)expo+=1;paint()}
+function addLabel(){
+  var t=LABELS[(scans-1)%LABELS.length];
+  var l=document.createElement("span");l.className="lab";
+  l.innerHTML=t+"<small>SYSTEM ASSUMPTION</small>";
+  l.style.left=rnd(-12,55)+"%";l.style.top=rnd(2,80)+"%";
+  l.style.setProperty("--r",rnd(-6,6)+"deg");
+  l.style.fontSize=(12+scans*2.4)+"px";
+  $("subj").appendChild(l);labs.push(l);
+  return t;
+}
+function addFrag(){
+  var f=document.createElement("span");f.className="fr"+(Math.random()<.35?" g":"");
+  f.textContent=FRAGS[Math.floor(Math.random()*FRAGS.length)];
+  f.style.left=rnd(2,80)+"%";f.style.top=rnd(10,86)+"%";
+  $("stage").appendChild(f);frs.push(f);
+}
+function act(){
+  if(done)return;
+  if(st===1){
+    scans++;view+=Math.floor(rnd(180,420));
+    var t=addLabel();silh();paint();
+    if(scans<N1){
+      say("SCAN "+pad(scans,2)+" COMPLETE. LABEL ASSIGNED: "+t,false,"VIEW COUNT +. UNDERSTANDING: 0. ("+scans+" / "+N1+")");
+      $("act").textContent="Scan subject again";
+    }else{
+      stage(2);
+      say("MORE EVIDENCE REQUIRED.",true,"The system says it still cannot decide. Request evidence. (0 / "+N2+")");
+      $("act").textContent="Request evidence";
+    }
+  }else if(st===2){
+    ev++;expo+=Math.floor(rnd(60,140));view+=Math.floor(rnd(60,200));
+    for(var i=0;i<3+ev;i++)addFrag();
+    silh();paint();
+    if(ev<N2){
+      say(VERDICTS[(ev-1)%VERDICTS.length],false,"EXPOSURE +. UNDERSTANDING: 0. ("+ev+" / "+N2+")");
+    }else{
+      say("MORE INFORMATION. LESS UNDERSTANDING.",true,"The subject has told the system everything it asked for. It does not help.");
+      $("act").style.display="none";
+      $("refuse").className="show";
+      stage(2);
+    }
+  }
+}
+function refuse(){
+  if(done)return;
+  done=true;clearInterval(timer);stage(3);
+  $("subj").style.setProperty("--so",1);$("subj").style.setProperty("--sb","0px");
+  document.body.classList.add("refused");
+  $("final").querySelector("h2").tabIndex=-1;
+  setTimeout(function(){labs.concat(frs).forEach(function(e){if(e.parentNode)e.parentNode.removeChild(e)});$("restart2").focus({preventScroll:true})},RM?0:1200);
+}
+function reset(){
+  clearInterval(timer);
+  document.body.classList.remove("refused");
+  labs=labs||[];frs=frs||[];
+  labs.concat(frs).forEach(function(e){if(e.parentNode)e.parentNode.removeChild(e)});
+  labs=[];frs=[];scans=0;ev=0;view=0;expo=0;done=false;
+  $("act").style.display="";$("act").textContent="Scan subject";
+  $("refuse").className="";
+  $("subj").style.setProperty("--so",1);$("subj").style.setProperty("--sb","0px");
+  stage(1);paint();
+  say("SUBJECT 0417 DETECTED.",false,"Click SCAN SUBJECT. The system will decide what it sees. ("+0+" / "+N1+")");
+  timer=setInterval(tick,RM?900:140);
+}
+$("act").addEventListener("click",act);
+$("refuse").addEventListener("click",refuse);
+$("restart").addEventListener("click",reset);
+$("restart2").addEventListener("click",function(){reset();$("act").focus()});
+$("about-btn").addEventListener("click",function(){$("about").className="show";$("close").focus()});
+$("close").addEventListener("click",function(){$("about").className="";$("about-btn").focus()});
+$("about").addEventListener("click",function(e){if(e.target===$("about"))$("about").className=""});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("about").className=""});
+reset();
+})();
+</script>
+</body>
+</html>
